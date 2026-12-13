@@ -6,6 +6,27 @@
     <title>Support - Tidy Gallery</title>
     <meta name="description" content="Support information for Tidy Gallery.">
     <link rel="stylesheet" href="../styles.css">
+    <style>
+      .feedback-link {
+        display: inline-flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0 .6em;
+        min-height: 48px;
+        padding: 12px 18px;
+        margin: 6px 0 14px;
+        border-radius: 10px;
+        color: #fff;
+        background: var(--accent-dark);
+        font-size: 1rem;
+        font-weight: 650;
+        text-decoration: none;
+      }
+      .feedback-link:hover { background: var(--accent); }
+      .feedback-link:focus-visible { outline: 3px solid var(--sage); outline-offset: 4px; }
+      .feedback-note { color: var(--muted); max-width: 615px; font-size: .96rem; }
+      .feedback-note [lang] { display: block; margin-top: 6px; }
+    </style>
   </head>
   <body>
     <main class="page shell content">
@@ -16,9 +37,14 @@
       <header class="page-header">
         <p class="eyebrow">Support</p>
         <h1>Get help with Tidy Gallery</h1>
-        <p class="lede">
-          For support, questions, or feedback, contact us at
-          <a href="mailto:support@aitip.app">support@aitip.app</a>.
+        <p class="lede">What went wrong? What would you like to see next?</p>
+        <a class="feedback-link" id="feedback" href="https://uvnj0cfgmx1.feishu.cn/share/base/shrcnUfEodLwvHF4msAvqSRlGRc" rel="noreferrer">
+          <span>Send anonymous feedback</span><span lang="zh-Hans">匿名反馈</span>
+        </a>
+        <p class="feedback-note">
+          The form opens in Feishu. No sign-in is required. Please leave out personal details,
+          photos and payment information. We can’t reply to anonymous submissions.
+          <span lang="zh-Hans">无需登录即可填写飞书表单。请勿提供个人信息、照片或支付信息。匿名反馈无法单独回复。</span>
         </p>
       </header>
 
@@ -60,8 +86,9 @@
       <section>
         <h2>Contact</h2>
         <p>
-          Email <a href="mailto:support@aitip.app">support@aitip.app</a>. Please include your device model,
-          iOS version, and a short description of the issue.
+          Email to <strong>support@aitip.app</strong> is temporarily unavailable.
+          Please use the <a href="#feedback">anonymous feedback form</a>.
+          <br><span lang="zh-Hans">客服邮箱暂不可用，请使用上方的匿名反馈。</span>
         </p>
       </section>
     </main>
