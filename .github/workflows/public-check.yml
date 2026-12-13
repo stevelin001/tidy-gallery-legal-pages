@@ -3,6 +3,7 @@ on:
   workflow_dispatch:
   schedule:
     - cron: '34 0,6,8,14 * * *'
+    - cron: '44 0,6,8,14 * * *'
 concurrency:
   group: public-product-check
   cancel-in-progress: false
@@ -17,16 +18,30 @@ jobs:
     outputs:
       snapshot: ${{ steps.probe.outputs.snapshot }}
     steps:
+      - name: Skip a second scheduled check when this window has usable data
+        id: window
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if gh api "repos/$GITHUB_REPOSITORY/contents/status.json?ref=public-status" -H 'Accept: application/vnd.github.raw+json' |
+            jq -e '.public_app_id=="6767745877" and .youtube_short_status=="ok" and .trial_links=="ok" and .review_markets_checked==10 and .version!="unknown" and ((now - (.checked_utc|fromdateiso8601)) | . >= 0 and . < 1200)' >/dev/null; then
+            echo "recent=true" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/checkout@v4
+        if: steps.window.outputs.recent != 'true'
         with:
           persist-credentials: false
       - id: probe
+        if: steps.window.outputs.recent != 'true'
         run: |
           python3 .github/public_check.py > "$RUNNER_TEMP/public.json"
           jq -ce '.public_app_id == "6767745877"' "$RUNNER_TEMP/public.json"
           echo "snapshot=$(base64 -w0 "$RUNNER_TEMP/public.json")" >> "$GITHUB_OUTPUT"
   publish:
     needs: read
+    if: needs.read.outputs.snapshot != ''
     runs-on: ubuntu-latest
     timeout-minutes: 2
     permissions:
