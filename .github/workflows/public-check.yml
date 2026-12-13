@@ -1,0 +1,44 @@
+name: Check public product links
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '34 0,6,8,14 * * *'
+concurrency:
+  group: public-product-check
+  cancel-in-progress: false
+permissions: {}
+jobs:
+  read:
+    if: github.repository == 'stevelin001/tidy-gallery-legal-pages' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      snapshot: ${{ steps.probe.outputs.snapshot }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: probe
+        run: |
+          python3 .github/public_check.py > "$RUNNER_TEMP/public.json"
+          jq -ce '.public_app_id == "6767745877"' "$RUNNER_TEMP/public.json"
+          echo "snapshot=$(base64 -w0 "$RUNNER_TEMP/public.json")" >> "$GITHUB_OUTPUT"
+  publish:
+    needs: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      contents: write
+    steps:
+      - name: Refresh public status on the data branch only
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SNAPSHOT: ${{ needs.read.outputs.snapshot }}
+        run: |
+          set -euo pipefail
+          dest="repos/$GITHUB_REPOSITORY/contents/status.json"
+          echo "$SNAPSHOT" | base64 -d | jq -e '.public_app_id=="6767745877" and (.checked_utc|length==20)'
+          rev=$(gh api "$dest?ref=public-status" --jq .sha)
+          gh api -X PUT "$dest" -f branch=public-status -f message="Refresh public checks" -f content="$SNAPSHOT" -f sha="$rev" --jq .commit.sha

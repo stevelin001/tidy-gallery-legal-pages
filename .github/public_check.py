@@ -1,0 +1,90 @@
+"""Read only public product endpoints. Never persist user reviews or identifiers."""
+import concurrent.futures as cf
+import datetime as dt
+import hashlib
+import json
+import re
+import time
+from urllib.request import Request, urlopen
+from xml.etree import ElementTree
+
+APP = '6767745877'
+BUNDLE = 'dev.bluesky.tidy'
+CHANNEL = 'UCsxVdzN8rcCrHQCdrvjuAkQ'
+SHORT = 'r-eObJGHHns'
+LANDING = 'https://stevelin001.github.io/tidy-gallery-legal-pages/try/'
+MARKETS = ['us', 'gb', 'ca', 'au', 'jp', 'tw', 'hk', 'de', 'fr', 'sg']
+
+def get(url):
+    for attempt in range(2):
+        try:
+            req = Request(url, headers={'User-Agent':'TidyGallery-PublicCheck/1.0','Accept':'*/*'})
+            with urlopen(req, timeout=12) as res:
+                if res.status!=200 or res.url.split('/')[2]!=url.split('/')[2]:
+                    raise ValueError('endpoint')
+                data=res.read(1500001)
+                if len(data)>1500000:
+                    raise ValueError('size')
+                return data
+        except Exception:
+            if attempt: raise
+            time.sleep(2)
+
+def landing():
+    h=get(LANDING).decode()
+    return {'store':bool(re.search(r'href="https://apps\.apple\.com/us/app/[^"]+/id'+APP+'"',h)),
+            'contact':'mailto:support@aitip.app' in h,
+            'form':'feishu.cn/share/base/' in h,
+            'demo':'src="./sort.mp4"' in h}
+
+def product():
+    data=json.loads(get('https://itunes.apple.com/lookup?id='+APP+'&country=us'))['results']
+    record=next(x for x in data if x.get('bundleId')==BUNDLE and str(x.get('trackId'))==APP)
+    version=record['version']
+    if not re.fullmatch(r'[0-9.]{1,20}',version): raise ValueError('version')
+    return {'version':version,'rating_count':record.get('userRatingCount')}
+
+def video():
+    data=json.loads(get('https://www.youtube.com/oembed?url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3D'+SHORT+'&format=json'))
+    return {'author_match':data.get('author_name')=='Tidy Gallery','video_match':SHORT in data.get('thumbnail_url','')}
+
+def feed():
+    xml=get('https://www.youtube.com/feeds/videos.xml?channel_id='+CHANNEL)
+    if b'<!DOCTYPE' in xml.upper(): raise ValueError('unexpected document type')
+    doc=ElementTree.fromstring(xml)
+    if doc.findtext('{*}channelId')!=CHANNEL: raise ValueError('channel')
+    return [{'id':vid,'views':int(stat.get('views')) if stat is not None else None}
+            for item in doc.findall('{*}entry')
+            for vid in [item.findtext('{*}videoId','')]
+            for stat in [item.find('.//{*}statistics')] if re.fullmatch(r'[a-zA-Z0-9_-]{11}',vid)][:10]
+
+def reviews(country):
+    url='https://itunes.apple.com/'+country+'/rss/customerreviews/id='+APP+'/sortby=mostrecent/json'
+    data=json.loads(get(url))['feed']
+    if '/'+country+'/rss/customerreviews/id='+APP+'/' not in data['id']['label']: raise ValueError('product')
+    records=data.get('entry',[])
+    # A changed fingerprint signals an updated public feed, not a new unique customer.
+    signatures=[]
+    for rec in records:
+        if 'im:rating' not in rec: continue
+        signatures.append((rec['id']['label'],rec['updated']['label'],int(rec['im:rating']['label'])))
+    return {'rows':len(signatures),'low':sum(x[2]<=2 for x in signatures),
+            'signature':hashlib.sha256(json.dumps(sorted(signatures)).encode()).hexdigest()[:16]}
+
+def check():
+    tasks={'trial':landing,'apple_us':product,'youtube_oembed':video,'youtube_feed':feed}
+    tasks.update({code:(lambda code=code:reviews(code)) for code in MARKETS})
+    with cf.ThreadPoolExecutor(3) as pool:
+        results={name:pool.submit(fn) for name,fn in tasks.items()}
+        data={k:(None if f.exception() else f.result()) for k,f in results.items()}
+    data['checked_utc']=dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+    data['public_app_id']=APP
+    data['review_markets_checked']=sum(data[c] is not None for c in MARKETS)
+    data['version']=(data['apple_us'] or {}).get('version','unknown')
+    data['trial_links']='ok' if data['trial'] and all(data['trial'].values()) else 'check'
+    data['review_snapshot']=' '.join(c+':'+data[c]['signature'] for c in MARKETS if data[c] and data[c]['rows']) or 'none'
+    data['recent_low_rows']=sum(data[c]['low'] for c in MARKETS if data[c])
+    return data
+
+if __name__=='__main__':
+    print(json.dumps(check(),sort_keys=True,separators=(',',':')))
