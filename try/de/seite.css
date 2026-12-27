@@ -1,0 +1,67 @@
+:root{--ink:#103430;--green:#00685a;--paper:#faf8f1;--gray:#436460;--line:#ccdad2;color:var(--ink);background:var(--paper);font:17px/1.52 system-ui,sans-serif}
+*{box-sizing:border-box}
+body,figure,p,h1,h2,ol{margin:0}
+header,main,footer{width:min(1070px,89%);margin:auto}
+a{color:var(--green);text-underline-offset:4px}
+header,footer,.brand,.label,.line,figcaption,.install,#actions:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:12px}
+header,footer{padding:22px 0;font-size:15px}
+header{border-bottom:1px solid var(--line)}
+.brand{font-size:21px;font-weight:700;letter-spacing:-.6px;text-decoration:none;color:inherit}
+.brand img{border-radius:23%}
+.hero{display:grid;grid-template-columns:1.2fr 1fr;align-items:center;gap:5%;padding:clamp(38px,6vw,80px) 0}
+h1,h2{font:normal clamp(40px,5.35vw,68px)/1.05 Georgia,serif;letter-spacing:-.055em}
+em{color:var(--green)}
+.intro{font-size:clamp(18px,1.6vw,21px);max-width:38ch;margin:22px 0;color:var(--gray)}
+.install{width:fit-content;background:var(--ink);color:white;border-radius:40px;padding:14px 25px;gap:18px;text-decoration:none;font-weight:600}
+.install:hover{background:var(--green)}
+.fine,.hint,footer,.note{color:var(--gray)}
+.fine,.hint{font-size:14px;margin-top:12px}
+.demo{background:#deede6;border-radius:26px;padding:clamp(20px,2.7vw,34px);font-size:15px;min-width:0}
+.deck{position:relative;aspect-ratio:1.34;margin:28px 0 18px;isolation:isolate}
+.card,#result{position:absolute;inset:0 4%;border-radius:16px;box-shadow:0 7px 20px #153f3521;background:#fffdf6;overflow:hidden;display:flex;flex-direction:column}
+#route:not(.front){transform:rotate(7deg) translate(2%, -4%);transition:transform .26s}
+#route svg{width:100%;flex:1;min-height:0}
+#route figcaption{color:var(--ink);font-weight:600}
+figcaption{padding:4% 7%;font-size:clamp(13px,1.3vw,16px)}
+.fare{flex:1;color:#fffaf2;background:#15574f;display:flex;flex-direction:column;justify-content:space-between;padding:6% 7% 5%;border-bottom:2px dashed #fffdf6}
+.line{font-size:clamp(13px,1.25vw,16px);font-weight:550}
+.line span,footer a:first-of-type{margin-left:auto}
+.trip{font:clamp(24px,2.85vw,38px) Georgia,serif;letter-spacing:-.04em}
+.trip span{color:#f5b085}
+.barcode{height:25px;width:44%;background:repeating-linear-gradient(90deg,#193933 0 2px,transparent 2px 5px,#193933 5px 9px,transparent 9px 12px,#193933 12px 13px,transparent 13px 15px)}
+figcaption b{color:#ac452a}
+#result{justify-content:center;align-items:center;gap:8px;text-align:center;padding:12px;line-height:1.4}
+#result strong{font:clamp(20px,2vw,27px) Georgia,serif}
+#result a{font-weight:650}
+button{border:none;min-height:46px;cursor:pointer;border-radius:14px;font:inherit;font-weight:650;background:#fff;color:var(--ink);padding:0 10px}
+button:hover:not(:disabled){box-shadow:0 0 0 2px var(--ink)}
+#undo{font-size:24px;width:46px;flex-shrink:0}
+button:disabled{opacity:.55;cursor:default}
+#mark,#keep{flex:1}
+#mark{background:#ffe2ce;color:#883617}
+#keep{background:var(--green);color:white}
+.hint{text-align:center;min-height:2.9em}
+[hidden]{display:none!important}
+.how{border-top:1px solid var(--line);padding:44px 0}
+h2{font-size:clamp(32px,4vw,46px)}
+ol{display:grid;grid-template-columns:repeat(3,1fr);gap:5%;padding:28px 0 26px;list-style:none;counter-reset:n}
+li{color:var(--gray);counter-increment:n}
+li strong{display:block;color:var(--ink);margin-bottom:6px}
+li strong:before{content:counter(n) ". ";color:var(--green)}
+.note{max-width:78ch;font-size:15px;margin-bottom:26px}
+details,footer{border-top:1px solid var(--line)}
+summary{cursor:pointer;color:var(--green);font-weight:600;padding:15px 0}
+details p{max-width:68ch;margin-bottom:15px}
+footer{flex-wrap:wrap}
+:focus-visible{outline:3px solid #b64713;outline-offset:3px}
+@media(max-width:815px){
+header,main,footer{max-width:480px}
+header{padding:14px 0}.brand{font-size:19px}.brand img{width:34px;height:34px}
+.hero,ol{display:flex;flex-direction:column;gap:24px;align-items:stretch}
+.hero{padding:28px 0}h1{font-size:clamp(32px,10vw,55px)}.intro{margin:14px 0 18px;line-height:1.4}
+.fine{margin-top:8px}.install{padding:12px 20px;font-size:16px}
+.trip{font-size:clamp(23px,7vw,36px)}.how{padding:30px 0}.demo{padding:19px}
+#actions:not([hidden]){gap:8px}button{padding:0 6px;font-size:14px}
+footer span{width:100%}footer a:first-of-type{margin-left:0}footer{justify-content:start}
+}
+@media(max-width:370px){.demo{padding:13px}.card,#result{inset:0 2%}.deck{aspect-ratio:1.22}.line{font-size:12px}#undo{width:40px}}
