@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Tidy Gallery: Photo Cleaner for iPhone</title>
+<style>body{margin:15vh auto 0;padding:24px;max-width:26rem;font:17px/1.55 system-ui;color:#17303c;background:#f6faf9}img{border-radius:24%}h1{font-size:32px;line-height:1.2;margin:20px 0 8px}p{margin:8px 0 28px}a{display:inline-block;background:#122832;color:white;border-radius:14px;padding:14px 22px;text-decoration:none;font-weight:600}</style>
+<main><img src="../try/icon.png" alt="" width="76" height="76"><h1>Tidy Gallery</h1><p>Photo Cleaner for iPhone</p><a id="store" href="https://apps.apple.com/app/apple-store/id6767745877">View on the App Store ↗</a></main>
+<script>
+const channels = new Map(Object.entries({"fb":"Facebook","x":"X","tg":"Telegram","yt":"YouTube","ig":"Instagram","wx":"WeChat","ar":"AppRaven","rd":"Reddit","tt":"TikTok","th":"Threads","mail":"Email","web":"Website"}));
+const source = new URLSearchParams(location.search).get('s');
+const link = document.getElementById('store');
+const destination = new URL(link.href);
+const provider = "";
+if (provider && channels.has(source)) {
+  destination.search = new URLSearchParams({pt:provider,ct:'tidy'+channels.get(source),mt:'8'}).toString();
+  link.href = destination.href;
+}
+if (channels.has(source)) location.replace(destination.href);
+</script></html>
